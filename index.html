@@ -502,14 +502,17 @@
           </label>
           <div id="apiFields" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
             <label>مفتاح API
-              <input id="cfgApiKey" type="password" placeholder="أدخل مفتاح API" />
+              <input id="cfgApiKey" type="password" placeholder="أدخل مفتاح Gemini أو OpenAI" autocomplete="off" />
             </label>
+            <p class="muted" style="margin:0;">احصل على مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;">Google AI Studio</a> ثم الصقه هنا.</p>
             <label id="baseUrlWrap" class="hidden">Base URL
               <input id="cfgBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
             </label>
             <label>اسم النموذج
               <input id="cfgModel" type="text" placeholder="gemini-2.5-flash" />
             </label>
+            <button type="button" id="testCfgBtn" class="btn secondary">اختبار الاتصال الآن</button>
+            <div id="testCfgStatus" class="muted hidden" style="margin:0;"></div>
           </div>
           <button type="button" id="saveCfgBtn" class="btn">حفظ الإعدادات</button>
           <button type="button" id="resetAllBtn" class="btn danger">حذف جميع البيانات المحلية</button>
@@ -738,7 +741,11 @@
             generationConfig: jsonMode ? { temperature: 0.4, responseMimeType: "application/json" } : { temperature: 0.7 }
           })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try { const e = await res.json(); if (e?.error?.message) detail = e.error.message; } catch {}
+          throw new Error(detail);
+        }
         const d = await res.json();
         return d.candidates?.[0]?.content?.parts?.[0]?.text || "";
       }
@@ -748,7 +755,11 @@
           method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.apiKey}` },
           body: JSON.stringify({ model: cfg.model || "gpt-4o-mini", messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages], temperature: jsonMode ? 0.4 : 0.7, ...(jsonMode ? { response_format: { type: "json_object" } } : {}) })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try { const e = await res.json(); if (e?.error?.message) detail = e.error.message; } catch {}
+          throw new Error(detail);
+        }
         const d = await res.json();
         return d.choices?.[0]?.message?.content || "";
       }
@@ -897,8 +908,48 @@
       const p = $("cfgProvider").value;
       $("apiFields").classList.toggle("hidden", p === "demo");
       $("baseUrlWrap").classList.toggle("hidden", p !== "openai");
+      $("cfgModel").placeholder = p === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash";
     }
-    $("cfgProvider").addEventListener("change", syncCfg);
+    $("cfgProvider").addEventListener("change", () => {
+      const p = $("cfgProvider").value;
+      if (p === "gemini" && (!$("cfgModel").value.trim() || $("cfgModel").value.trim() === "gpt-4o-mini")) $("cfgModel").value = "gemini-2.5-flash";
+      if (p === "openai" && (!$("cfgModel").value.trim() || $("cfgModel").value.trim() === "gemini-2.5-flash")) $("cfgModel").value = "gpt-4o-mini";
+      $("testCfgStatus").classList.add("hidden");
+      syncCfg();
+    });
+    $("testCfgBtn").addEventListener("click", async () => {
+      const p = $("cfgProvider").value;
+      const key = $("cfgApiKey").value.trim();
+      const status = $("testCfgStatus");
+      status.classList.remove("hidden");
+      if (!key) {
+        status.style.color = "var(--error)";
+        status.textContent = "أدخل مفتاح API أولاً.";
+        return;
+      }
+      const prev = state.config;
+      state.config = {
+        ...prev,
+        provider: p,
+        apiKey: key,
+        baseUrl: $("cfgBaseUrl").value.trim() || "https://api.openai.com/v1",
+        model: $("cfgModel").value.trim() || (p === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini")
+      };
+      $("testCfgBtn").disabled = true;
+      status.style.color = "var(--muted)";
+      status.textContent = "جاري اختبار الاتصال...";
+      try {
+        const reply = await callLLM([{ role: "user", content: "قل: تم الاتصال بنجاح" }]);
+        status.style.color = "var(--success)";
+        status.textContent = reply ? `✔ الاتصال يعمل بنجاح (${state.config.model}) — اضغط حفظ الإعدادات` : "✔ تم الاتصال، لكن الرد فارغ.";
+      } catch (err) {
+        status.style.color = "var(--error)";
+        status.textContent = `✘ فشل الاتصال: ${err.message}`;
+      } finally {
+        state.config = prev;
+        $("testCfgBtn").disabled = false;
+      }
+    });
     $("saveCfgBtn").addEventListener("click", () => {
       state.config = {
         provider: $("cfgProvider").value,
