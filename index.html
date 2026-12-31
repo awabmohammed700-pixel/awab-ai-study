@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Awab Ai study — مساعد الدراسة الذكي</title>
+  <meta name="description" content="Awab Ai study — مساعدك الذكي للتعليم والدراسة: مؤقت بومودورو، مهام يومية، بطاقات التكرار المتباعد SM-2، اختبارات، وشرح فينمان." />
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --text: #111c2d;
+      --muted: #5e6e82;
+      --border: #dde5ee;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-text: #ffffff;
+      --primary-soft: rgba(13, 148, 136, 0.1);
+      --success: #15803d;
+      --error: #dc2626;
+      --soft: #eef2f6;
+      --shadow: 0 1px 3px rgba(17, 28, 45, 0.05), 0 4px 14px rgba(17, 28, 45, 0.03);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --card: #151f32;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #26334a;
+        --primary: #2dd4bf;
+        --primary-hover: #14b8a6;
+        --primary-text: #042f2e;
+        --primary-soft: rgba(45, 212, 191, 0.12);
+        --success: #4ade80;
+        --error: #f87171;
+        --soft: #0f172a;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .app { max-width: 640px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      backdrop-filter: blur(8px);
+    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--primary); color: var(--primary-text);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .streak-pill {
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Main & Cards */
+    main { flex: 1; padding: 16px 16px 92px; display: flex; flex-direction: column; gap: 14px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2, .card h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .section-label { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 4px; margin: 0; }
+
+    /* Home Hero */
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .hero-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .hero-sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .ring-wrap { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
+    .ring-wrap svg { width: 82px; height: 82px; transform: rotate(-90deg); }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; line-height: 1.15;
+    }
+    .ring-center strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+    .ring-center span { font-size: 12px; color: var(--muted); }
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border); padding-top: 12px; text-align: center;
+    }
+    .kpi-item + .kpi-item { border-right: 1px solid var(--border); }
+    .kpi-item strong { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .kpi-item span { font-size: 12px; color: var(--muted); }
+
+    /* Quick Ask */
+    .quick-ask {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 6px 8px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow);
+    }
+    .quick-ask input { border: none; background: transparent; padding: 8px; flex: 1; min-width: 0; }
+
+    /* Smart Next Action */
+    .next-card {
+      flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card);
+    }
+    .next-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .next-copy .kicker { font-size: 12px; color: var(--muted); }
+    .next-copy strong { font-size: 14px; }
+    .next-copy p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    /* 2x2 Tool Grid */
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tool-tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; text-align: right; color: var(--text); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .tool-tile:hover { border-color: var(--primary); }
+    .tool-tile:active { transform: scale(0.98); }
+    .tool-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tool-tile strong { display: block; font-size: 14px; }
+    .tool-tile span { font-size: 12px; color: var(--muted); }
+    .plan-strip {
+      width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; color: var(--text); cursor: pointer; box-shadow: var(--shadow);
+    }
+    .plan-strip-left { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: right; }
+    .plan-strip strong { display: block; font-size: 14px; }
+    .plan-strip span { font-size: 12px; color: var(--muted); }
+
+    /* Timer */
+    .timer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .preset-group { display: flex; gap: 6px; }
+    .preset-btn {
+      font-size: 12px; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+    }
+    .preset-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+    .timer-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .timer-digits { font-size: 32px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .timer-actions { display: flex; gap: 8px; }
+
+    /* Checklist */
+    .task-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .task-row label { flex-direction: row; align-items: center; gap: 10px; flex: 1; min-width: 0; font-size: 14px; color: var(--text); cursor: pointer; }
+    .task-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+    .task-done { text-decoration: line-through; color: var(--muted); }
+    .task-del { border: none; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 4px; }
+
+    /* Forms & Buttons */
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; font: inherit; font-size: 14px; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 13px;
+      font-weight: 600; background: var(--primary); color: var(--primary-text);
+      cursor: pointer; white-space: nowrap; transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn.danger { background: transparent; color: var(--error); border: 1px solid var(--border); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; text-align: center; }
+    @media (min-width: 480px) { .grid4 { grid-template-columns: repeat(4, 1fr); } }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
+    .stat strong { display: block; font-size: 18px; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    /* Chat */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px; padding: 6px 11px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    }
+    .messages { display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; }
+    .msg-row.user { justify-content: flex-start; }
+    .msg-row.assistant { justify-content: flex-end; }
+    .bubble {
+      max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 14px;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .msg-row.user .bubble { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .chat-form { flex-direction: row; align-items: flex-end; padding: 8px; gap: 8px; }
+    .chat-form textarea { flex: 1; resize: none; border: none; background: transparent; padding: 6px 8px; }
+    .option-btn {
+      width: 100%; text-align: right; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font: inherit; font-size: 13px; cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px; }
+    .nav-inner button {
+      border: none; background: transparent; color: var(--muted); border-radius: 12px;
+      padding: 6px 2px; font: inherit; font-size: 12px; font-weight: 500;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-inner button.active { color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 9px 16px;
+      border-radius: 12px; font-size: 12px; font-weight: 600; display: none; z-index: 40;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); white-space: nowrap;
+    }
+    .hidden { display: none !important; }
+    .center { text-align: center; }
+    .muted { color: var(--muted); font-size: 12px; }
+    code { background: var(--soft); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <h1>Awab Ai study</h1>
+            <p id="modeBadge">الوضع التجريبي المحلي</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="streak-pill" id="streakHeaderBadge">0 يوم</span>
+          <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="الإعدادات">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME TAB -->
+      <section id="tab-home" class="panel active">
+        <div class="card">
+          <div class="hero-top">
+            <div style="min-width:0;">
+              <h2 class="hero-title" id="homeGreeting">أهلاً بك في جلسة اليوم</h2>
+              <p class="hero-sub">خطوة ثابتة كل يوم تصنع فرقاً كبيراً في الامتحان.</p>
+            </div>
+            <div class="ring-wrap" aria-label="تقدم هدف اليوم">
+              <svg viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="33" fill="none" stroke="var(--border)" stroke-width="7"></circle>
+                <circle id="goalRingCircle" cx="40" cy="40" r="33" fill="none" stroke="var(--primary)" stroke-width="7" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
+              </svg>
+              <div class="ring-center">
+                <strong id="goalRingPct">0%</strong>
+                <span>اليوم</span>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-item"><strong id="homeMinutes">0</strong><span>دقيقة / <span id="homeGoalText">60</span></span></div>
+            <div class="kpi-item"><strong id="homeDueCount">0</strong><span>بطاقة مستحقة</span></div>
+            <div class="kpi-item"><strong id="homeQuizAvg">0%</strong><span>متوسط الاختبار</span></div>
+          </div>
+        </div>
+
+        <form id="homeQuickAskForm" class="quick-ask">
+          <input id="homeQuickAskInput" type="text" placeholder="اسأل Awab Ai study سريعاً عن أي درس..." />
+          <button type="submit" class="btn">اسأل</button>
+        </form>
+
+        <div class="card next-card">
+          <div class="next-copy">
+            <span class="kicker">التوصية التالية لك</span>
+            <strong id="smartNextTitle">لديك بطاقات مستحقة</strong>
+            <p id="smartNextDesc">المراجعة الآن تثبّت المعلومات قبل نسيانها.</p>
+          </div>
+          <button type="button" id="smartNextBtn" class="btn">ابدأ الآن</button>
+        </div>
+
+        <p class="section-label">أدوات الدراسة السريعة</p>
+        <div class="tools-grid">
+          <button type="button" class="tool-tile" data-goto="chat">
+            <div class="tool-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div><strong>محادثة سقراطية</strong><span>فهم خطوة بخطوة</span></div>
+          </button>
+          <button type="button" class="tool-tile" data-goto="explain">
+            <div class="tool-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg></div>
+            <div><strong>شرح فينمان</strong><span>تبسيط بأمثلة يومية</span></div>
+          </button>
+          <button type="button" class="tool-tile" data-goto="quiz">
+            <div class="tool-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div><strong>اختبار سريع</strong><span>أسئلة MCQ مع تفسير</span></div>
+          </button>
+          <button type="button" class="tool-tile" data-goto="cards">
+            <div class="tool-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 5V3a1 1 0 0 1 1-1h11a2 2 0 0 1 2 2v11a1 1 0 0 1-1 1h-2"/></svg></div>
+            <div><strong>بطاقات SM-2</strong><span id="homeToolCardsSub">تكرار متباعد ذكي</span></div>
+          </button>
+        </div>
+
+        <button type="button" class="plan-strip" data-goto="plan">
+          <div class="plan-strip-left">
+            <div class="tool-icon" style="width:32px;height:32px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <div><strong>خطة وجدول المذاكرة</strong><span id="homePlanSub">صمم جدولاً مخصصاً قبل امتحانك</span></div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <div class="card">
+          <div class="timer-head">
+            <h3>مؤقت التركيز (بومودورو)</h3>
+            <div class="preset-group">
+              <button type="button" class="preset-btn active" data-timer-min="25">25د</button>
+              <button type="button" class="preset-btn" data-timer-min="50">50د</button>
+              <button type="button" class="preset-btn" data-timer-min="5">راحة 5د</button>
+            </div>
+          </div>
+          <div class="timer-body">
+            <div>
+              <div class="timer-digits" id="timerDisplay">25:00</div>
+              <div class="muted" id="timerStatus">جاهز لجلسة تركيز جديدة</div>
+            </div>
+            <div class="timer-actions">
+              <button type="button" class="btn" id="timerToggleBtn">ابدأ</button>
+              <button type="button" class="btn secondary" id="timerResetBtn">إعادة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="timer-head">
+            <h3>مهام اليوم</h3>
+            <span class="muted" id="tasksProgress">0 / 0 منجزة</span>
+          </div>
+          <form id="taskForm" style="display:flex;gap:8px;">
+            <input id="taskInput" type="text" placeholder="أضف مهمة مذاكرة (مثال: مراجعة الفصل 2)" style="flex:1;" />
+            <button type="submit" class="btn">إضافة</button>
+          </form>
+          <div id="taskList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- CHAT TAB -->
+      <section id="tab-chat" class="panel">
+        <div class="chips">
+          <button type="button" class="chip" data-prompt="كيف أبدأ مذاكرة الرياضيات بتركيز؟">كيف أذاكر الرياضيات؟</button>
+          <button type="button" class="chip" data-prompt="ما الفرق بين الفهم والحفظ؟">الفهم أم الحفظ؟</button>
+          <button type="button" class="chip" data-prompt="أعطني طريقة عملية للتخلص من التسويف">التغلب على التسويف</button>
+        </div>
+        <div id="chatMessages" class="messages"></div>
+        <form id="chatForm" class="card chat-form">
+          <textarea id="chatInput" rows="2" placeholder="اسأل Awab Ai study أي سؤال دراسي..."></textarea>
+          <button type="submit" id="chatSendBtn" class="btn">إرسال</button>
+        </form>
+        <button type="button" id="clearChatBtn" class="btn secondary">مسح سجل المحادثة</button>
+      </section>
+
+      <!-- EXPLAIN TAB -->
+      <section id="tab-explain" class="panel">
+        <div class="card">
+          <h2>شرح مفهوم بتقنية فينمان</h2>
+          <label>الموضوع أو الدرس
+            <input id="explainTopic" type="text" placeholder="مثال: البناء الضوئي، الكسور، الخوارزميات" />
+          </label>
+          <label>مستوى الشرح
+            <select id="explainLevel">
+              <option value="مبتدئ">مبتدئ (بأبسط صورة ممكنة)</option>
+              <option value="متوسط">متوسط (طالب مدرسة أو جامعة)</option>
+              <option value="متقدم">متقدم (تفاصيل وتطبيقات عميقة)</option>
+            </select>
+          </label>
+          <button type="button" id="explainBtn" class="btn">اشرح لي الموضوع</button>
+        </div>
+        <div id="explainResult" class="card hidden"></div>
+      </section>
+
+      <!-- QUIZ TAB -->
+      <section id="tab-quiz" class="panel">
+        <div class="card">
+          <h2>اختبار تفاعلي سريع (MCQ)</h2>
+          <label>موضوع الاختبار
+            <input id="quizTopic" type="text" placeholder="مثال: الجبر، الفيزياء، التاريخ" />
+          </label>
+          <div class="grid2">
+            <label>عدد الأسئلة
+              <select id="quizCount">
+                <option value="3">3 أسئلة</option>
+                <option value="4">4 أسئلة</option>
+                <option value="5">5 أسئلة</option>
+              </select>
+            </label>
+            <label>الصعوبة
+              <select id="quizDiff">
+                <option value="سهل">سهل</option>
+                <option value="متوسط" selected>متوسط</option>
+                <option value="صعب">صعب</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" id="startQuizBtn" class="btn">ابدأ الاختبار</button>
+        </div>
+        <div id="quizContainer" class="hidden"></div>
+      </section>
+
+      <!-- FLASHCARDS TAB -->
+      <section id="tab-cards" class="panel">
+        <div class="card">
+          <h2>بطاقات الاستذكار (Flashcards)</h2>
+          <div style="display:flex; gap:8px;">
+            <input id="cardsTopic" type="text" placeholder="موضوع البطاقات" style="flex:1;" />
+            <button type="button" id="genCardsBtn" class="btn">توليد</button>
+          </div>
+          <details>
+            <summary class="muted" style="cursor:pointer;">أضف بطاقة يدوياً</summary>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+              <input id="manualQ" type="text" placeholder="السؤال" />
+              <input id="manualA" type="text" placeholder="الإجابة" />
+              <button type="button" id="addManualCardBtn" class="btn secondary">حفظ البطاقة</button>
+            </div>
+          </details>
+        </div>
+        <div id="reviewArea" class="card"></div>
+      </section>
+
+      <!-- PLAN TAB -->
+      <section id="tab-plan" class="panel">
+        <div class="card">
+          <h2>إعداد خطة مذاكرة ذكية</h2>
+          <label>المواد (مفصولة بفاصلة)
+            <input id="planSubjects" type="text" placeholder="رياضيات، فيزياء، لغة عربية" />
+          </label>
+          <div class="grid2">
+            <label>الأيام المتبقية
+              <input id="planDays" type="number" min="1" max="90" value="7" />
+            </label>
+            <label>ساعات يومياً
+              <input id="planHours" type="number" min="0.5" max="14" step="0.5" value="3" />
+            </label>
+          </div>
+          <button type="button" id="buildPlanBtn" class="btn">صمم جدول المذاكرة</button>
+        </div>
+        <div id="planResult" class="card hidden"></div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section id="tab-settings" class="panel">
+        <div class="card">
+          <h2>هدف المذاكرة اليومي</h2>
+          <label>عدد دقائق التركيز يومياً
+            <input id="cfgDailyGoal" type="number" min="15" max="600" step="15" value="60" />
+          </label>
+        </div>
+        <div class="card">
+          <h2>إحصاءات تقدمك</h2>
+          <div class="grid4">
+            <div class="stat"><strong id="statCards">0</strong><span>البطاقات</span></div>
+            <div class="stat"><strong id="statDue">0</strong><span>مستحقة</span></div>
+            <div class="stat"><strong id="statQuizzes">0</strong><span>الاختبارات</span></div>
+            <div class="stat"><strong id="statAvg">0%</strong><span>المتوسط</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>ربط الذكاء الاصطناعي (اختياري)</h2>
+          <p class="muted" style="margin:0;">يُحفظ المفتاح محلياً في هاتفك فقط ولا يُرسل لأي جهة أخرى غير المزوّد الذي تختاره.</p>
+          <label>المزوّد
+            <select id="cfgProvider">
+              <option value="demo">تجريبي محلي (بدون مفتاح API)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI / متوافق (Groq, DeepSeek)</option>
+            </select>
+          </label>
+          <div id="apiFields" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <label>مفتاح API
+              <input id="cfgApiKey" type="password" placeholder="أدخل مفتاح API" />
+            </label>
+            <label id="baseUrlWrap" class="hidden">Base URL
+              <input id="cfgBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
+            </label>
+            <label>اسم النموذج
+              <input id="cfgModel" type="text" placeholder="gemini-2.5-flash" />
+            </label>
+          </div>
+          <button type="button" id="saveCfgBtn" class="btn">حفظ الإعدادات</button>
+          <button type="button" id="resetAllBtn" class="btn danger">حذف جميع البيانات المحلية</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <div class="nav-inner">
+        <button type="button" data-tab="home" class="active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" data-tab="chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>محادثة</span>
+        </button>
+        <button type="button" data-tab="explain">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span>شرح</span>
+        </button>
+        <button type="button" data-tab="quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>اختبار</span>
+        </button>
+        <button type="button" data-tab="cards">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 5V3a1 1 0 0 1 1-1h11a2 2 0 0 1 2 2v11a1 1 0 0 1-1 1h-2"/></svg>
+          <span>بطاقات</span>
+        </button>
+        <button type="button" data-tab="plan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>خطة</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SYSTEM_PROMPT = "أنت «Awab Ai study»، مساعد ذكي متخصص في التعليم والدراسة والتوجيه الأكاديمي. استخدم لغة عربية واضحة ومبسطة وأسلوباً سقراطياً خطوة بخطوة مع أمثلة يومية وسؤال تحقق سريع في النهاية.";
+    const STORE_KEY = "rafeeq_standalone_mobile_v1";
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const defaultState = () => ({
+      config: { provider: "demo", apiKey: "", baseUrl: "https://api.openai.com/v1", model: "gemini-2.5-flash", dailyGoal: 60 },
+      studyLog: { date: todayKey(), minutes: 0, streak: 0, lastCompletedDate: "" },
+      tasks: [
+        { id: 1, text: "مراجعة البطاقات المستحقة", done: false },
+        { id: 2, text: "جلسة تركيز 25 دقيقة بدون تشتت", done: false }
+      ],
+      messages: [{ role: "assistant", content: "أهلاً بك! أنا **Awab Ai study**، مساعدك الدراسي. يعمل التطبيق مباشرة من هاتفك حتى بدون إنترنت." }],
+      flashcards: [{ id: 1, topic: "مهارات المذاكرة", question: "ما هو التكرار المتباعد؟", answer: "مراجعة المعلومة على فترات متزايدة قبل نسيانها لتثبيتها في الذاكرة طويلة المدى.", reps: 0, interval: 0, ease: 2.5, nextReview: new Date().toISOString() }],
+      quizStats: { taken: 0, score: 0, total: 0 },
+      latestPlan: ""
+    });
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw), base = defaultState();
+        const merged = { ...base, ...p, config: { ...base.config, ...(p.config || {}) }, studyLog: { ...base.studyLog, ...(p.studyLog || {}) }, quizStats: { ...base.quizStats, ...(p.quizStats || {}) }, tasks: Array.isArray(p.tasks) ? p.tasks : base.tasks };
+        if (merged.studyLog.date !== todayKey()) { merged.studyLog.date = todayKey(); merged.studyLog.minutes = 0; }
+        return merged;
+      } catch { return defaultState(); }
+    })();
+    let currentQuiz = null, cardAnswerVisible = false, timerPresetMin = 25, timerSeconds = 25 * 60, timerInterval = null;
+
+    const $ = (id) => document.getElementById(id);
+    const saveState = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} updateBadges(); renderHome(); };
+    const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^### (.+)$/gm,"<h3 style='margin:6px 0;font-size:14px;'>$1</h3>").replace(/^- (.+)$/gm,"<div>• $1</div>").replace(/\n/g,"<br>");
+    function toast(msg) { const el = $("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 3000); }
+    const dueCards = () => state.flashcards.filter((c) => new Date(c.nextReview).getTime() <= Date.now()).sort((a,b) => new Date(a.nextReview) - new Date(b.nextReview));
+
+    function addStudyMinutes(mins) {
+      const today = todayKey();
+      if (state.studyLog.date !== today) { state.studyLog.date = today; state.studyLog.minutes = 0; }
+      state.studyLog.minutes += mins;
+      if (mins > 0 && state.studyLog.lastCompletedDate !== today) {
+        const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.studyLog.streak = state.studyLog.lastCompletedDate === y ? (state.studyLog.streak || 0) + 1 : 1;
+        state.studyLog.lastCompletedDate = today;
+      }
+      saveState();
+    }
+
+    function updateBadges() {
+      const due = dueCards().length;
+      $("modeBadge").textContent = state.config.provider === "gemini" ? `Gemini (${state.config.model})` : state.config.provider === "openai" ? `OpenAI (${state.config.model})` : "الوضع التجريبي المحلي";
+      $("streakHeaderBadge").textContent = `${state.studyLog.streak || 0} يوم متتالي`;
+      $("statCards").textContent = state.flashcards.length;
+      $("statDue").textContent = due;
+      $("statQuizzes").textContent = state.quizStats.taken;
+      $("statAvg").textContent = `${state.quizStats.total ? Math.round((state.quizStats.score / state.quizStats.total) * 100) : 0}%`;
+    }
+
+    function renderHome() {
+      const h = new Date().getHours();
+      $("homeGreeting").textContent = h < 12 ? "صباح الخير، جاهز للمذاكرة؟" : h < 18 ? "مساء الخير، واصل تقدمك" : "مساء التركيز، إنجاز بسيط يكفي";
+      const goal = Math.max(15, Number(state.config.dailyGoal || 60));
+      const mins = state.studyLog.minutes || 0;
+      const pct = Math.min(100, Math.round((mins / goal) * 100));
+      const circ = 207.35;
+      $("goalRingCircle").setAttribute("stroke-dashoffset", String(circ - (circ * pct) / 100));
+      $("goalRingPct").textContent = `${pct}%`;
+      $("homeMinutes").textContent = mins;
+      $("homeGoalText").textContent = goal;
+      const due = dueCards().length;
+      $("homeDueCount").textContent = due;
+      $("homeQuizAvg").textContent = `${state.quizStats.total ? Math.round((state.quizStats.score / state.quizStats.total) * 100) : 0}%`;
+      $("homeToolCardsSub").textContent = due > 0 ? `${due} بطاقة جاهزة الآن` : "كل البطاقات مُراجعة";
+      $("homePlanSub").textContent = state.latestPlan ? "لديك خطة محفوظة — اضغط لعرضها" : "صمم جدولاً مخصصاً قبل امتحانك";
+      if (due > 0) {
+        $("smartNextTitle").textContent = `لديك ${due} بطاقة مستحقة للمراجعة`;
+        $("smartNextDesc").textContent = "المراجعة السريعة الآن تثبّت المعلومات قبل نسيانها.";
+        $("smartNextBtn").textContent = "راجع الآن";
+        $("smartNextBtn").onclick = () => switchTab("cards");
+      } else if (state.quizStats.taken === 0) {
+        $("smartNextTitle").textContent = "اختبر فهمك باختبار قصير";
+        $("smartNextDesc").textContent = "ابدأ بـ 3 أسئلة لقياس مستواك.";
+        $("smartNextBtn").textContent = "ابدأ اختبار";
+        $("smartNextBtn").onclick = () => switchTab("quiz");
+      } else if (!state.latestPlan) {
+        $("smartNextTitle").textContent = "نظّم وقتك بخطة مذاكرة";
+        $("smartNextDesc").textContent = "أدخل موادك لتحصل على جدول عملي.";
+        $("smartNextBtn").textContent = "صمم خطة";
+        $("smartNextBtn").onclick = () => switchTab("plan");
+      } else {
+        $("smartNextTitle").textContent = "أتقن مفهوماً جديداً اليوم";
+        $("smartNextDesc").textContent = "جرّب شرح فينمان لأصعب درس لديك.";
+        $("smartNextBtn").textContent = "اشرح درساً";
+        $("smartNextBtn").onclick = () => switchTab("explain");
+      }
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = $("taskList");
+      $("tasksProgress").textContent = `${state.tasks.filter((t) => t.done).length} / ${state.tasks.length} منجزة`;
+      list.innerHTML = "";
+      if (!state.tasks.length) { list.innerHTML = '<div class="muted center">لا توجد مهام بعد — أضف هدفك الأول اليوم.</div>'; return; }
+      state.tasks.forEach((t) => {
+        const row = document.createElement("div"); row.className = "task-row";
+        const lbl = document.createElement("label");
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!t.done;
+        cb.onchange = () => { t.done = cb.checked; saveState(); };
+        const sp = document.createElement("span"); sp.textContent = t.text; if (t.done) sp.className = "task-done";
+        lbl.append(cb, sp);
+        const del = document.createElement("button"); del.type = "button"; del.className = "task-del"; del.textContent = "×";
+        del.onclick = () => { state.tasks = state.tasks.filter((x) => x.id !== t.id); saveState(); };
+        row.append(lbl, del); list.appendChild(row);
+      });
+    }
+    $("taskForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const v = $("taskInput").value.trim(); if (!v) return;
+      state.tasks.unshift({ id: Date.now(), text: v, done: false }); $("taskInput").value = ""; saveState();
+    });
+
+    function renderTimer() {
+      $("timerDisplay").textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,"0")}:${String(timerSeconds%60).padStart(2,"0")}`;
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.timerMin) === timerPresetMin));
+    }
+    document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => {
+      clearInterval(timerInterval); timerInterval = null;
+      timerPresetMin = Number(b.dataset.timerMin); timerSeconds = timerPresetMin * 60;
+      $("timerToggleBtn").textContent = "ابدأ";
+      $("timerStatus").textContent = timerPresetMin === 5 ? "وقت استراحة قصيرة" : "جاهز لجلسة تركيز جديدة";
+      renderTimer();
+    }));
+    $("timerToggleBtn").addEventListener("click", () => {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; $("timerToggleBtn").textContent = "متابعة"; $("timerStatus").textContent = "المؤقت متوقف مؤقتاً"; return; }
+      $("timerToggleBtn").textContent = "إيقاف";
+      $("timerStatus").textContent = timerPresetMin === 5 ? "استرح قليلاً وجدّد نشاطك" : "ركّز الآن، أنت تقوم بعمل رائع";
+      timerInterval = setInterval(() => {
+        timerSeconds -= 1;
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval); timerInterval = null; timerSeconds = timerPresetMin * 60; $("timerToggleBtn").textContent = "ابدأ";
+          if (timerPresetMin > 5) { addStudyMinutes(timerPresetMin); $("timerStatus").textContent = `أنجزت جلسة ${timerPresetMin} دقيقة!`; toast(`أُضيفت ${timerPresetMin} دقيقة لإنجاز اليوم.`); }
+          else { $("timerStatus").textContent = "انتهت الاستراحة"; toast("انتهت الاستراحة!"); }
+        }
+        renderTimer();
+      }, 1000);
+    });
+    $("timerResetBtn").addEventListener("click", () => {
+      clearInterval(timerInterval); timerInterval = null; timerSeconds = timerPresetMin * 60;
+      $("timerToggleBtn").textContent = "ابدأ"; $("timerStatus").textContent = "جاهز لجلسة تركيز جديدة"; renderTimer();
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll(".nav-inner button").forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
+      if (name === "home") renderHome();
+      if (name === "cards") renderReviewCard();
+      updateBadges();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".nav-inner button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.goto)));
+    $("openSettingsBtn").addEventListener("click", () => switchTab("settings"));
+    $("homeQuickAskForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const q = $("homeQuickAskInput").value.trim(); if (!q) return;
+      $("homeQuickAskInput").value = ""; switchTab("chat"); sendChat(q);
+    });
+
+    function sm2(q, c) {
+      let reps = c.reps || 0, interval = c.interval || 0, ease = c.ease || 2.5;
+      if (q < 3) { reps = 0; interval = 1; } else { interval = reps === 0 ? 1 : reps === 1 ? 6 : Math.max(1, Math.round(interval * ease)); reps += 1; }
+      ease = Math.max(1.3, Number((ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))).toFixed(2)));
+      return { reps, interval, ease, nextReview: new Date(Date.now() + interval * 86400000).toISOString() };
+    }
+    function extractJson(text) {
+      let s = text.trim(); const m = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) s = m[1].trim();
+      try { return JSON.parse(s); } catch {}
+      const a = s.search(/[\{\[]/), b = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
+      if (a !== -1 && b > a) return JSON.parse(s.slice(a, b + 1));
+      throw new Error("تعذّر قراءة JSON.");
+    }
+
+    async function callLLM(messages, jsonMode = false) {
+      const cfg = state.config;
+      if (cfg.provider === "gemini" && cfg.apiKey) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model || "gemini-2.5-flash")}:generateContent`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+            generationConfig: jsonMode ? { temperature: 0.4, responseMimeType: "application/json" } : { temperature: 0.7 }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        return d.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      }
+      if (cfg.provider === "openai" && cfg.apiKey) {
+        const base = (cfg.baseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
+        const res = await fetch(`${base}/chat/completions`, {
+          method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cfg.apiKey}` },
+          body: JSON.stringify({ model: cfg.model || "gpt-4o-mini", messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages], temperature: jsonMode ? 0.4 : 0.7, ...(jsonMode ? { response_format: { type: "json_object" } } : {}) })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        return d.choices?.[0]?.message?.content || "";
+      }
+      const prompt = messages[messages.length - 1]?.content || "";
+      if (jsonMode && prompt.includes("[QUIZ]")) {
+        const t = (prompt.match(/الموضوع:\s*(.+)/) || [])[1] || "الدرس";
+        const n = Number((prompt.match(/العدد:\s*(\d+)/) || [])[1] || 3);
+        const items = [
+          { question: `ما أفضل بداية لفهم «${t}»؟`, options: ["الحفظ فقط", "ربط الفكرة الأساسية بمثال عملي", "تجاوز الأساسيات", "قراءة العنوان"], answer_index: 1, explanation: "المثال العملي يرسّخ الفهم." },
+          { question: `أي طريقة تثبّت «${t}» لمدة أطول؟`, options: ["القراءة السلبية", "الاستدعاء النشط والتكرار المتباعد", "المذاكرة ليلة الامتحان فقط", "تجاهل الأخطاء"], answer_index: 1, explanation: "الاختبار المتكرر يثبّت المعلومة." },
+          { question: `عند صعوبة جزء من «${t}»، ماذا تفعل؟`, options: ["التوقف", "تقسيمه لخطوات صغيرة", "حفظ الناتج فقط", "تخطيه"], answer_index: 1, explanation: "التقسيم يجعل الفكرة سهلة." },
+          { question: `متى تتأكد أنك أتقنت «${t}»؟`, options: ["عند سماع اسمه", "عندما تشرحه ببساطة وتحل مثالاً جديداً", "عند تلوينه", "عند نسخه"], answer_index: 1, explanation: "مقياس تقنية فينمان." },
+          { question: `ما فائدة مراجعة أخطائك في «${t}»؟`, options: ["لا فائدة", "معالجة نقاط الضعف مبكراً", "إضاعة الوقت", "التوتر"], answer_index: 1, explanation: "الأخطاء تعلمك ما يحتاج تركيزاً." }
+        ];
+        return JSON.stringify({ questions: items.slice(0, Math.max(1, Math.min(5, n))) });
+      }
+      if (jsonMode && prompt.includes("[CARDS]")) {
+        const t = (prompt.match(/الموضوع:\s*(.+)/) || [])[1] || "الدرس";
+        return JSON.stringify({ flashcards: [
+          { question: `ما الفكرة الأساسية في «${t}»؟`, answer: `فهم المبدأ الجوهري لـ ${t} وربطه بمثال عملي (وضع تجريبي).` },
+          { question: `اذكر خطوتين لتطبيق «${t}».`, answer: "1) تحديد المعطيات. 2) حل مثال بسيط ثم المراجعة." },
+          { question: `ما الخطأ الشائع في «${t}»؟`, answer: "الحفظ دون فهم السبب." }
+        ]});
+      }
+      if (prompt.includes("[EXPLAIN]")) {
+        const t = (prompt.match(/الموضوع:\s*(.+)/) || [])[1] || "الموضوع";
+        return `### شرح مبسط لموضوع: ${t}\n- **الفكرة الأساسية:** ابدأ بسؤال «لماذا نحتاج ${t}؟» قبل التفاصيل.\n- **تشبيه يومي:** تخيّله كأداة تنظم المدخلات لتعطيك نتيجة منطقية.\n- **سؤال تحقق:** هل تستطيع إعطاء مثال من يومك يشبه «${t}»؟\n*(وضع تجريبي — أضف مفتاح API من الإعدادات لشرح مخصص.)*`;
+      }
+      if (prompt.includes("[PLAN]")) {
+        const s = (prompt.match(/المواد:\s*(.+)/) || [])[1] || "المواد";
+        const d = (prompt.match(/الأيام:\s*(.+)/) || [])[1] || "7";
+        const h = (prompt.match(/الساعات:\s*(.+)/) || [])[1] || "3";
+        return `### خطة مذاكرة (${d} أيام | ${h} ساعة يومياً)\n- **المواد:** ${s}\n- **الأسلوب:** 50 دقيقة تركيز + 10 دقائق راحة.\n- **البداية:** فهم الأساسيات وتلخيصها.\n- **النهاية:** حل اختبارات ومراجعة البطاقات المستحقة.`;
+      }
+      return `فهمت سؤالك: «${prompt.slice(0, 100)}».\nقسّم الموضوع إلى خطوات صغيرة وابدأ بمثال بسيط.\n*(أضف مفتاح Gemini أو OpenAI من الإعدادات لتفعيل الذكاء الاصطناعي الكامل.)*`;
+    }
+
+    function renderChat() {
+      const box = $("chatMessages"); box.innerHTML = "";
+      state.messages.forEach((m) => {
+        const r = document.createElement("div"); r.className = `msg-row ${m.role}`;
+        const b = document.createElement("div"); b.className = "bubble"; b.innerHTML = md(m.content);
+        r.appendChild(b); box.appendChild(r);
+      });
+    }
+    async function sendChat(text) {
+      const msg = text.trim(); if (!msg) return;
+      state.messages.push({ role: "user", content: msg }); renderChat();
+      $("chatSendBtn").disabled = true; $("chatSendBtn").textContent = "...";
+      try { state.messages.push({ role: "assistant", content: await callLLM(state.messages.slice(-10)) }); }
+      catch (e) { state.messages.push({ role: "assistant", content: `خطأ: ${e.message}` }); }
+      finally { $("chatSendBtn").disabled = false; $("chatSendBtn").textContent = "إرسال"; saveState(); renderChat(); }
+    }
+    $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("chatInput").value; $("chatInput").value = ""; sendChat(v); });
+    document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => sendChat(c.dataset.prompt)));
+    $("clearChatBtn").addEventListener("click", () => { state.messages = defaultState().messages; saveState(); renderChat(); toast("تم مسح المحادثة."); });
+
+    $("explainBtn").addEventListener("click", async () => {
+      const t = $("explainTopic").value.trim(); if (!t) return toast("اكتب الموضوع أولاً.");
+      const out = $("explainResult"); out.classList.remove("hidden"); out.textContent = "جاري تجهيز الشرح...";
+      try { out.innerHTML = md(await callLLM([{ role: "user", content: `[EXPLAIN]\nالموضوع: ${t}\nالمستوى: ${$("explainLevel").value}` }])); }
+      catch (e) { out.textContent = `خطأ: ${e.message}`; }
+    });
+
+    $("startQuizBtn").addEventListener("click", async () => {
+      const t = $("quizTopic").value.trim(); if (!t) return toast("أدخل موضوع الاختبار.");
+      const box = $("quizContainer"); box.classList.remove("hidden"); box.innerHTML = '<div class="card muted">جاري توليد الأسئلة...</div>';
+      try {
+        const d = extractJson(await callLLM([{ role: "user", content: `[QUIZ]\nالموضوع: ${t}\nالعدد: ${$("quizCount").value}\nالصعوبة: ${$("quizDiff").value}` }], true));
+        const qs = Array.isArray(d) ? d : (d.questions || []);
+        if (!qs.length) throw new Error("لا توجد أسئلة.");
+        currentQuiz = { qs, i: 0, score: 0, done: false }; renderQuiz();
+      } catch (e) { box.innerHTML = `<div class="card" style="color:var(--error)">خطأ: ${esc(e.message)}</div>`; }
+    });
+    function renderQuiz() {
+      const box = $("quizContainer");
+      if (currentQuiz.i >= currentQuiz.qs.length) {
+        const tot = currentQuiz.qs.length, pct = Math.round((currentQuiz.score / tot) * 100);
+        state.quizStats.taken += 1; state.quizStats.score += currentQuiz.score; state.quizStats.total += tot; saveState();
+        box.innerHTML = `<div class="card center"><h2>انتهى الاختبار!</h2><div style="font-size:26px;font-weight:700;">${currentQuiz.score}/${tot} (${pct}%)</div></div>`;
+        return;
+      }
+      const q = currentQuiz.qs[currentQuiz.i];
+      const card = document.createElement("div"); card.className = "card";
+      card.innerHTML = `<div class="muted">سؤال ${currentQuiz.i + 1} من ${currentQuiz.qs.length}</div><h2>${esc(q.question)}</h2>`;
+      const fb = document.createElement("div"); fb.className = "muted hidden";
+      const nxt = document.createElement("button"); nxt.className = "btn hidden"; nxt.textContent = currentQuiz.i + 1 < currentQuiz.qs.length ? "السؤال التالي" : "عرض النتيجة";
+      nxt.onclick = () => { currentQuiz.i += 1; currentQuiz.done = false; renderQuiz(); };
+      (q.options || []).forEach((o, idx) => {
+        const b = document.createElement("button"); b.className = "option-btn"; b.textContent = `${idx + 1}. ${o}`;
+        b.onclick = () => {
+          if (currentQuiz.done) return; currentQuiz.done = true;
+          const right = Number(q.answer_index || 0);
+          if (idx === right) { currentQuiz.score += 1; b.style.borderColor = "var(--success)"; fb.textContent = `✔ صحيح! ${q.explanation || ""}`; }
+          else { b.style.borderColor = "var(--error)"; fb.textContent = `✘ الصحيح: ${right + 1}. ${q.options[right] || ""} — ${q.explanation || ""}`; }
+          fb.classList.remove("hidden"); nxt.classList.remove("hidden");
+        };
+        card.appendChild(b);
+      });
+      card.append(fb, nxt); box.innerHTML = ""; box.appendChild(card);
+    }
+
+    $("genCardsBtn").addEventListener("click", async () => {
+      const t = $("cardsTopic").value.trim(); if (!t) return toast("اكتب الموضوع أولاً.");
+      try {
+        const d = extractJson(await callLLM([{ role: "user", content: `[CARDS]\nالموضوع: ${t}` }], true));
+        const list = Array.isArray(d) ? d : (d.flashcards || []);
+        list.forEach((c) => { if (c.question && c.answer) state.flashcards.push({ id: Date.now() + Math.random(), topic: t, question: c.question, answer: c.answer, reps: 0, interval: 0, ease: 2.5, nextReview: new Date().toISOString() }); });
+        saveState(); cardAnswerVisible = false; renderReviewCard(); $("cardsTopic").value = ""; toast(`أُضيفت ${list.length} بطاقة.`);
+      } catch (e) { toast(`خطأ: ${e.message}`); }
+    });
+    $("addManualCardBtn").addEventListener("click", () => {
+      const q = $("manualQ").value.trim(), a = $("manualA").value.trim(); if (!q || !a) return toast("أكمل السؤال والإجابة.");
+      state.flashcards.push({ id: Date.now(), topic: "مخصصة", question: q, answer: a, reps: 0, interval: 0, ease: 2.5, nextReview: new Date().toISOString() });
+      $("manualQ").value = ""; $("manualA").value = ""; saveState(); cardAnswerVisible = false; renderReviewCard(); toast("تم حفظ البطاقة.");
+    });
+    function renderReviewCard() {
+      const area = $("reviewArea"), due = dueCards();
+      if (!due.length) { area.innerHTML = '<div class="center muted">لا توجد بطاقات مستحقة الآن</div>'; return; }
+      const c = due[0]; area.innerHTML = `<div style="display:flex;justify-content:space-between;" class="muted"><span>${esc(c.topic)}</span><span>متبقٍ: ${due.length}</span></div>`;
+      const qBox = document.createElement("div"); qBox.className = "card center"; qBox.style.background = "var(--bg)"; qBox.innerHTML = `<strong>${esc(c.question)}</strong>`;
+      area.appendChild(qBox);
+      if (!cardAnswerVisible) {
+        const b = document.createElement("button"); b.className = "btn"; b.textContent = "إظهار الإجابة"; b.onclick = () => { cardAnswerVisible = true; renderReviewCard(); };
+        area.appendChild(b);
+      } else {
+        const aBox = document.createElement("div"); aBox.className = "card center"; aBox.style.background = "var(--bg)"; aBox.textContent = c.answer;
+        const row = document.createElement("div"); row.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px;";
+        [["نسيت",0],["صعب",3],["جيد",4],["سهل",5]].forEach(([lbl,q]) => {
+          const b = document.createElement("button"); b.className = "btn secondary"; b.textContent = lbl;
+          b.onclick = () => { const r = sm2(q, c); Object.assign(c, r); cardAnswerVisible = false; saveState(); renderReviewCard(); toast(`المراجعة بعد ${r.interval} يوم.`); };
+          row.appendChild(b);
+        });
+        area.append(aBox, row);
+      }
+    }
+
+    $("buildPlanBtn").addEventListener("click", async () => {
+      const s = $("planSubjects").value.trim(); if (!s) return toast("أدخل المواد أولاً.");
+      const out = $("planResult"); out.classList.remove("hidden"); out.textContent = "جاري التصميم...";
+      try { const r = await callLLM([{ role: "user", content: `[PLAN]\nالمواد: ${s}\nالأيام: ${$("planDays").value}\nالساعات: ${$("planHours").value}` }]); state.latestPlan = r; saveState(); out.innerHTML = md(r); }
+      catch (e) { out.textContent = `خطأ: ${e.message}`; }
+    });
+
+    function syncCfg() {
+      const p = $("cfgProvider").value;
+      $("apiFields").classList.toggle("hidden", p === "demo");
+      $("baseUrlWrap").classList.toggle("hidden", p !== "openai");
+    }
+    $("cfgProvider").addEventListener("change", syncCfg);
+    $("saveCfgBtn").addEventListener("click", () => {
+      state.config = {
+        provider: $("cfgProvider").value,
+        apiKey: $("cfgApiKey").value.trim(),
+        baseUrl: $("cfgBaseUrl").value.trim() || "https://api.openai.com/v1",
+        model: $("cfgModel").value.trim() || ($("cfgProvider").value === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini"),
+        dailyGoal: Math.max(15, Number($("cfgDailyGoal").value || 60))
+      };
+      saveState(); toast("تم حفظ الإعدادات.");
+    });
+    $("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("حذف جميع البيانات المحلية؟")) return;
+      localStorage.removeItem(STORE_KEY); state = defaultState(); saveState(); renderChat(); renderReviewCard(); initCfg(); toast("تمت إعادة الضبط.");
+    });
+    function initCfg() {
+      $("cfgProvider").value = state.config.provider;
+      $("cfgApiKey").value = state.config.apiKey;
+      $("cfgBaseUrl").value = state.config.baseUrl;
+      $("cfgModel").value = state.config.model;
+      $("cfgDailyGoal").value = state.config.dailyGoal || 60;
+      syncCfg();
+    }
+
+    initCfg(); updateBadges(); renderHome(); renderChat(); renderTimer();
+    if (state.latestPlan) { $("planResult").classList.remove("hidden"); $("planResult").innerHTML = md(state.latestPlan); }
+  </script>
+</body>
+</html>
